@@ -1,75 +1,220 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router'; // Add this import
+import { useState } from 'react';
+import { Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
 
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+
+const students = [
+  {
+    id: 1,
+    name: 'Ava Johnson',
+    class: 'Grade 3 - A',
+    icon: require('@/assets/images/student1.jpeg'),
+    unreadMessages: 2,
+  },
+  {
+    id: 2,
+    name: 'Ethan Johnson',
+    class: 'Grade 1 - B',
+    icon: require('@/assets/images/student2.jpeg'),
+    unreadMessages: 0,
+  },
+];
 
 export default function HomeScreen() {
+  const router = useRouter(); // Add this line
+  const [menuVisible, setMenuVisible] = useState(false);
+
+  const toggleMenu = () => {
+    setMenuVisible(!menuVisible);
+  };
+
+  const handleMenuItemPress = (item: string) => {
+    console.log(`Selected menu item: ${item}`);
+    toggleMenu();
+    // Add your navigation logic here
+    // For example:
+    // if (item === 'Students') {
+    //   navigation.navigate('Students');
+    // }
+  };
+
+  const handleStudentPress = (student) => {
+    router.push({
+      pathname: '/student-details',
+      params: { student: JSON.stringify(student) }
+    });
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={toggleMenu}>
+          <Ionicons name="menu" size={28} color="#333" />
+        </TouchableOpacity>
+        <ThemedText style={styles.headerTitle}>SchoolConnect</ThemedText>
+      </View>
+
+      <Modal
+        visible={menuVisible}
+        animationType="slide"
+        transparent={true}
+        onRequestClose={toggleMenu}>
+        <View style={styles.modalOverlay}>
+          <TouchableOpacity
+            style={styles.modalBackground}
+            activeOpacity={1}
+            onPress={toggleMenu}>
+            <View style={styles.menuContainer}>
+              {['Students', 'Academics', 'Messages'].map((item) => (
+                <TouchableOpacity
+                  key={item}
+                  style={styles.menuItem}
+                  onPress={() => handleMenuItemPress(item)}>
+                  <ThemedText style={styles.menuText}>{item}</ThemedText>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </TouchableOpacity>
+        </View>
+      </Modal>
+
+      <View style={styles.content}>
+        <ThemedText style={styles.sectionTitle}>Your Children</ThemedText>
+        {students.map((student) => (
+          <TouchableOpacity
+            key={student.id}
+            style={styles.studentCard}
+            onPress={() => handleStudentPress(student)}
+          >
+            <Image source={student.icon} style={styles.studentImage} />
+            <View style={styles.studentInfo}>
+              <View style={styles.nameContainer}>
+                <ThemedText style={styles.studentName}>{student.name}</ThemedText>
+                {student.unreadMessages > 0 && (
+                  <View style={styles.badge}>
+                    <ThemedText style={styles.badgeText}>
+                      {student.unreadMessages}
+                    </ThemedText>
+                  </View>
+                )}
+              </View>
+              <ThemedText style={styles.studentClass}>{student.class}</ThemedText>
+            </View>
+            <Ionicons name="chevron-forward" size={24} color="#999" />
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: {
+    flex: 1,
+    backgroundColor: '#f8f9fa',
+  },
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    padding: 16,
+    paddingTop: 48,
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    marginLeft: 16,
+    color: 'rgb(78 113 149)',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  content: {
+    flex: 1,
+    padding: 16,
+  },
+  sectionTitle: {
+    fontSize: 22,
+    fontWeight: '600',
+    marginBottom: 16,
+    color: 'rgb(78 113 149)',
+  },
+  studentCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    marginBottom: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  studentImage: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+  },
+  studentInfo: {
+    flex: 1,
+    marginLeft: 16,
+  },
+  nameContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  studentName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: 'rgb(78 113 149)',
+  },
+  studentClass: {
+    fontSize: 14,
+    color: '#666',
+    marginTop: 4,
+  },
+  badge: {
+    backgroundColor: '#ff3b30',
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginLeft: 8,
+    paddingHorizontal: 6,
+  },
+  badgeText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'transparent',
+  },
+  modalBackground: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  menuContainer: {
+    width: '70%',
+    height: '100%',
+    backgroundColor: '#fff',
+    padding: 20,
+    paddingTop: 48,
+  },
+  menuItem: {
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+    color: 'rgb(78 113 149)',
+  },
+  menuText: {
+    fontSize: 18,
+    color: 'rgb(78 113 149)',
   },
 });
